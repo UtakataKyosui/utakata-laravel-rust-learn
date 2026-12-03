@@ -1,8 +1,20 @@
 import '../css/app.css';
 import { createInertiaApp, router } from '@inertiajs/react';
+import { echo } from '@inertiajs/react/echo';
+import { configureEcho } from '@laravel/echo-react';
+
+const reverbKey = import.meta.env.VITE_REVERB_APP_KEY;
+
+if (reverbKey) {
+    configureEcho({
+        broadcaster: 'reverb',
+        namespace: false,
+    });
+}
 
 void createInertiaApp({
     serverHead: true,
+    live: reverbKey ? echo() : undefined,
     progress: {
         color: '#F53003',
     },
