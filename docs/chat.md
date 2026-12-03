@@ -34,15 +34,12 @@
 3. `laravel migrate` を実行する。
 4. 2 つのターミナルで `npm run dev`（アプリ・キューワーカー・Vite）と `laravel reverb:start` を起動する。
 
-Google の認証情報が未設定だと、`/auth/google/redirect` は 404 を返す。`VITE_REVERB_APP_KEY` が空のときはリアルタイム更新が無効になり、他の人の投稿はリロードしないと表示されない。
+Google の認証情報が未設定だと、`/auth/google/redirect` は 404 を返す。`VITE_REVERB_APP_KEY` が空のときは、WebSocket の代わりに 3 秒ごとのポーリングでメッセージ一覧を更新する。
 
-## 未対応: 本番 (Render) での有効化
+## 本番 (Render)
 
-`render.yaml` の現構成では次が足りていない。
+`render.yaml` のサービスは `deploy/render` ブランチからデプロイする。自動デプロイはオフなので、push 後にダッシュボードの Manual Deploy で反映する。
 
-- Reverb サーバーがない。`BROADCAST_CONNECTION` が未設定なので配信は捨てられ、他の人の投稿はリロードするまで表示されない。
-- キューワーカーがない。ブロードキャストはキュー経由で送られる。Reverb を用意しても、ワーカーを置くか `MessageSent` を `immediately` にする必要がある。
-- `GOOGLE_CLIENT_ID` と `GOOGLE_CLIENT_SECRET` が envVars にない。Google 側には本番のコールバック URL `https://<host>/auth/google/callback` も登録する。
-- フロントのビルド時に `VITE_REVERB_*` が渡らないと、クライアントはリアルタイム更新を無効にする。
-
-対応案は 2 つある。Reverb とワーカーを別サービスとして `render.yaml` に追加するか、本番だけ Inertia の `usePoll` によるポーリングにフォールバックする。
+- `GOOGLE_CLIENT_ID` と `GOOGLE_CLIENT_SECRET` はダッシュボードで設定する（`sync: false`）。Google Cloud Console の OAuth クライアントには、承認済みのリダイレクト URI として `https://utakata-laravel-rust-learn-j5j7.onrender.com/auth/google/callback` を追加する。
+- Reverb を置いていないので、配信は捨てられ、画面はポーリングで更新する。キューワーカーもないため、配信ジョブが `jobs` テーブルに溜まらないよう `BROADCAST_QUEUE_CONNECTION=sync` にしている。
+- WebSocket でリアルタイム更新したくなったら、Reverb とキューワーカーを別サービスとして追加し、フロントのビルド時に `VITE_REVERB_*` を渡す。

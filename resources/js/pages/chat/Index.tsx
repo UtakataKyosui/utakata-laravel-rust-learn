@@ -1,4 +1,4 @@
-import { Form, Link, usePage } from '@inertiajs/react';
+import { Form, Link, usePage, usePoll } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 
 import type { SharedProps } from '../../types';
@@ -21,6 +21,8 @@ interface Props {
 export default function Index({ messages }: Props) {
     const { name, auth } = usePage<SharedProps>().props;
     const bottom = useRef<HTMLDivElement>(null);
+
+    usePoll(3000, { only: ['messages'] }, { autoStart: !import.meta.env.VITE_REVERB_APP_KEY });
 
     useEffect(() => {
         bottom.current?.scrollIntoView({ block: 'end' });
