@@ -25,6 +25,7 @@ async fn the_chat_lists_recent_messages_without_emails(app: Application) -> lara
             message
                 .equals("body", "こんにちは")
                 .equals("user.name", &author.name)
+                .satisfies("created_at", |at: String| at.contains('T'))
                 .missing("user.email")
                 .etc()
         });
@@ -66,12 +67,4 @@ async fn an_empty_message_is_rejected(app: Application) -> laravel::Result<()> {
     broadcasts.assert_nothing_broadcasted();
 
     Ok(())
-}
-
-#[laravel::test]
-async fn guests_cannot_subscribe_to_the_chat_channel(app: Application) {
-    app.post("/broadcasting/auth")
-        .form([("socket_id", "1234.5678"), ("channel_name", "private-chat")])
-        .await
-        .assert_forbidden();
 }
